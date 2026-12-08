@@ -4,6 +4,8 @@ name: tailnet-relay
 x-relay: &relay
   image: ghcr.io/lstoll/networkrelay2tailscale@sha256:b2b1860c43ffff6e6f08282cc0dd78c5dfb08b3557a81e03686b68da60b7b617
   restart: unless-stopped
+  # The relay refuses new connections while it drains old ones, up to 10 s.
+  stop_grace_period: 2s
   network_mode: host
   read_only: true
   tmpfs: [/data]
