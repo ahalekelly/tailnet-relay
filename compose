@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# docker compose for the relay containers, e.g. `./compose ps` or `./compose logs -f lan`.
+source "$(dirname "$0")/common.sh"
+compose "$@"

@@ -1,0 +1,12 @@
+# DoT responder for the phone's home-Wi-Fi DNS payload. Answers only the
+# relay's name, with the LAN address (no AAAA, so the phone can't pick Funnel's
+# IPv6), and refuses every other name: no recursion.
+tls://{$RELAY_HOST}:853 {
+    bind {$LAN_ADDRESS}
+    tls /tls/server.crt /tls/server.key
+    hosts {
+        {$LAN_ADDRESS} {$RELAY_HOST}
+        ttl 60
+    }
+    errors
+}

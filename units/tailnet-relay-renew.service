@@ -1,0 +1,9 @@
+[Unit]
+Description=Renew the tailnet relay's TLS certificate when due
+Requires=tailnet-relay-tailscaled.service
+After=tailnet-relay-tailscaled.service
+OnFailure=job-failed@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=@REPO@/renew.sh

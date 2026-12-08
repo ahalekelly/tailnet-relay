@@ -1,0 +1,60 @@
+# Run through ./compose, which supplies config.env and the paths below.
+name: tailnet-relay
+
+x-relay: &relay
+  image: ghcr.io/lstoll/networkrelay2tailscale@sha256:b2b1860c43ffff6e6f08282cc0dd78c5dfb08b3557a81e03686b68da60b7b617
+  restart: unless-stopped
+  network_mode: host
+  read_only: true
+  tmpfs: [/data]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges]
+  volumes:
+    - ${STATE:?}/tls:/tls:ro
+    - ${STATE:?}/ca/ca.pem:/client-ca.pem:ro
+
+x-relay-env: &relay-env
+  NR_DIRECT_DIAL: "1"
+  NR_ALLOWED_SUFFIXES: ${TAILNET:?}
+  NR_CLIENT_CA_FILE: /client-ca.pem
+  NR_TLS_CERT: /tls/server.crt
+  NR_TLS_KEY: /tls/server.key
+
+services:
+  # Reached from the internet through the relay node's Funnel.
+  public:
+    <<: *relay
+    container_name: tailnet-relay-public
+    user: ${UID_GID:?}
+    environment:
+      <<: *relay-env
+      NR_LISTEN: ${PUBLIC_ADDR:?}
+
+  # Reached directly on the home Wi-Fi.
+  lan:
+    <<: *relay
+    container_name: tailnet-relay-lan
+    # Root only to bind ports below 1024 and read the owner-only key.
+    user: "0:0"
+    cap_add: [NET_BIND_SERVICE, DAC_READ_SEARCH]
+    environment:
+      <<: *relay-env
+      NR_LISTEN: ${LAN_LISTEN:?}
+
+  dns:
+    image: coredns/coredns:1.15.0
+    container_name: tailnet-relay-dns
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    user: ${UID_GID:?}
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges]
+    volumes:
+      - ${STATE:?}/tls:/tls:ro
+      - ./Corefile:/Corefile:ro
+    environment:
+      RELAY_HOST: ${RELAY_HOST:?}
+      LAN_ADDRESS: ${LAN_ADDRESS:?}
+    command: -conf /Corefile

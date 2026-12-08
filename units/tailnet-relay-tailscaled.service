@@ -1,0 +1,11 @@
+[Unit]
+Description=Tailscale node whose Funnel forwards public HTTPS to the tailnet relay
+After=network-online.target
+
+[Service]
+ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --statedir=%S/tailnet-relay/tailscaled --socket=%t/tailnet-relay/tailscaled.sock
+RuntimeDirectory=tailnet-relay
+Restart=always
+
+[Install]
+WantedBy=default.target
