@@ -1,4 +1,4 @@
-# tailnet-relay
+# tailnet-ios-relay
 
 Lets an iPhone reach services on a Tailscale tailnet with the Tailscale VPN switched off, to save battery.
 
