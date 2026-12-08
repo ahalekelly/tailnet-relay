@@ -40,7 +40,6 @@ On failure, the unit triggers `OnFailure=job-failed@%n.service`. Provide that te
 - iOS never relays traffic for the relay's own hostname. So the relay needs a node name of its own: if it used the server's name, the phone couldn't reach the server's services. If the name was already taken, Tailscale appends `-1`, and `RELAY_NODE` must match.
 - The same rule lets the DNS payload use the relay's name as its DoT server name without looping through the relay. The payload applies only on `HOME_SSID`. Everywhere else the name resolves publicly to Funnel.
 - `tailscale cert` and the relay's built-in ACME client only issue P-256 keys ([tailscale/tailscale#22893](https://github.com/tailscale/tailscale/issues/22893)), so lego gets the P-384 certificate. Funnel forwards raw TCP, which is why the challenge needs Funnel pointed at lego.
-- iOS rejects OpenSSL 3's default PKCS#12 encryption, so `install.sh` uses 3DES with a SHA-1 MAC.
 - The profile must use System scope. With User scope, the relay connection goes out without the client identity.
 
 ## Latency
