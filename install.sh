@@ -17,10 +17,9 @@ if [[ ! -f $STATE/ca/client.p12 ]]; then
     openssl x509 -req -CA ca.pem -CAkey ca.key -days 3650 -out client.pem -extfile <(printf '%s\n' \
       "basicConstraints=critical,CA:FALSE" "keyUsage=critical,digitalSignature" \
       "extendedKeyUsage=clientAuth" "subjectAltName=URI:urn:lds.li:device:v1:$DEVICE_USER:$DEVICE_ID")
-  # iOS rejects OpenSSL 3's default AES/PBKDF2 PKCS#12; use 3DES with a SHA-1 MAC.
-  openssl rand -hex 12 > p12.pass
+  openssl rand -hex 16 > p12.pass
   openssl pkcs12 -export -inkey client.key -in client.pem -name "tailnet-relay $DEVICE_ID" \
-    -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 -iter 2048 -passout file:p12.pass -out client.p12
+    -certpbe AES-256-CBC -keypbe AES-256-CBC -macalg sha256 -iter 600000 -passout file:p12.pass -out client.p12
   cd - >/dev/null
 fi
 
