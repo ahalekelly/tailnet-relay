@@ -6,8 +6,9 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 installed=$(openssl x509 -in "$STATE/tls/server.crt" -noout -fingerprint -sha256)
 serves_installed() {
   local served
-  served=$(openssl s_client -connect "$1" -servername "$RELAY_HOST" -verify_return_error -verify_hostname "$RELAY_HOST" </dev/null 2>/dev/null |
-    openssl x509 -noout -fingerprint -sha256) || fail "$1: TLS handshake for $RELAY_HOST did not verify"
+  served=$(openssl s_client -connect "$1" -servername "$RELAY_HOST" -verify_return_error -verify_hostname "$RELAY_HOST" \
+    -cert "$STATE/ca/client.pem" -key "$STATE/ca/client.key" </dev/null 2>/dev/null |
+    openssl x509 -noout -fingerprint -sha256) || fail "$1: TLS handshake for $RELAY_HOST failed"
   [[ $served == "$installed" ]] || fail "$1: serves a certificate other than $STATE/tls/server.crt"
 }
 relay_fetch() {
