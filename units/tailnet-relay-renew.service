@@ -6,4 +6,6 @@ OnFailure=job-failed@%n.service
 
 [Service]
 Type=oneshot
-ExecStart=@REPO@/renew.sh
+# journald files output from root processes (sudo docker) under the system
+# journal; piping through cat keeps it in `journalctl --user -u`.
+ExecStart=/usr/bin/bash -o pipefail -c '@REPO@/renew.sh 2>&1 | cat'
